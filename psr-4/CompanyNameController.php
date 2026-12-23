@@ -27,6 +27,7 @@ final class CompanyNameController {
 	 * @return void
 	 */
 	public function setup() {
+		\add_action( 'init', $this->init( ... ), 0 );
 		\add_action( 'admin_init', $this->admin_init( ... ), 15 );
 
 		if ( $this->is_company_name_field_enabled() ) {
@@ -52,7 +53,15 @@ final class CompanyNameController {
 
 		// Settings.
 		$this->register_settings();
+	}
 
+	/**
+	 * Initialize email tag, this requires translations.
+	 *
+	 * @link https://github.com/pronamic/wp-pay-core/issues/201
+	 * @return void
+	 */
+	private function init() {
 		// Email.
 		if ( function_exists( '\edd_add_email_tag' ) ) {
 			\edd_add_email_tag(
