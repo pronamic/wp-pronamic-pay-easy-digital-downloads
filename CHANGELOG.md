@@ -6,10 +6,16 @@ This projects adheres to [Semantic Versioning](http://semver.org/) and [Keep a C
 
 ## [Unreleased][unreleased]
 
+## [4.5.2] - 2026-12-24
+
 ### Fixed
 
 - Fixed translations being loaded before `init` by registering the gateways, post statuses and company name email tag on `init` ([pronamic/wp-pay-core#201](https://github.com/pronamic/wp-pay-core/issues/201)).
 - Fixed refunds not being processed at the gateway for payment methods with a gateway ID longer than 20 characters, such as Bancontact and credit card.
+
+Full set of changes: [`4.5.1...4.5.2`][4.5.2]
+
+[4.5.2]: https://github.com/pronamic/wp-pronamic-pay-easy-digital-downloads/compare/v4.5.1...v4.5.2
 
 ## [4.5.1] - 2026-11-02
 
@@ -302,7 +308,7 @@ Full set of changes: [`4.2.2...4.3.0`][4.3.0]
 ## 1.0.0 - 2015-01-20
 - First release.
 
-[unreleased]: https://github.com/pronamic/wp-pronamic-pay-easy-digital-downloads/compare/v4.5.1...HEAD
+[unreleased]: https://github.com/pronamic/wp-pronamic-pay-easy-digital-downloads/compare/v4.5.2...HEAD
 [4.2.2]: https://github.com/pronamic/wp-pronamic-pay-easy-digital-downloads/compare/4.2.1...4.2.2
 [4.2.1]: https://github.com/pronamic/wp-pronamic-pay-easy-digital-downloads/compare/4.2.0...4.2.1
 [4.2.0]: https://github.com/pronamic/wp-pronamic-pay-easy-digital-downloads/compare/4.1.0...4.2.0
