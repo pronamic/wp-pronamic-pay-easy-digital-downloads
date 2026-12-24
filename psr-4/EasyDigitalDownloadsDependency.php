@@ -1,7 +1,4 @@
 <?php
-
-declare(strict_types=1);
-
 /**
  * Easy Digital Downloads Dependency
  *
@@ -10,6 +7,8 @@ declare(strict_types=1);
  * @license   GPL-3.0-or-later
  * @package   Pronamic\WordPress\Pay\Extensions\EasyDigitalDownloads
  */
+
+declare(strict_types=1);
 
 namespace Pronamic\WordPress\Pay\Extensions\EasyDigitalDownloads;
 

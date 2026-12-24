@@ -1,7 +1,4 @@
 <?php
-
-declare(strict_types=1);
-
 /**
  * Easy Digital Downloads refunds manager.
  *
@@ -10,6 +7,8 @@ declare(strict_types=1);
  * @license   GPL-3.0-or-later
  * @package   Pronamic\WordPress\Pay\Extensions\EasyDigitalDownloads
  */
+
+declare(strict_types=1);
 
 namespace Pronamic\WordPress\Pay\Extensions\EasyDigitalDownloads;
 
@@ -30,7 +29,7 @@ final class RefundsManager {
 	 */
 	public function setup() {
 		\add_action( 'edd_after_submit_refund_table', $this->display_refund_checkbox( ... ) );
-		\add_action( 'edd_refund_order', $this->maybe_refund_order_at_gateway( ... ), 10, 3 );
+		\add_action( 'edd_refund_order', $this->maybe_refund_order_at_gateway( ... ), 10, 2 );
 		\add_action( 'pronamic_pay_update_payment', $this->maybe_sync_gateway_refund( ... ), 15, 1 );
 	}
 
@@ -62,6 +61,7 @@ final class RefundsManager {
 
 					echo \esc_html(
 						\sprintf(
+							/* translators: %s: gateway configuration title */
 							\__( 'Refund transaction in %s', 'pronamic_ideal' ),
 							\get_the_title( (int) $config_id )
 						)
@@ -77,16 +77,16 @@ final class RefundsManager {
 	/**
 	 * Maybe refund at gateway after an EDD refund is created.
 	 *
-	 * @param int  $order_id     EDD order ID.
-	 * @param int  $refund_id    EDD refund order ID.
-	 * @param bool $all_refunded Entire order refunded.
+	 * @param int $order_id  EDD order ID.
+	 * @param int $refund_id EDD refund order ID.
 	 * @return void
 	 */
-	public function maybe_refund_order_at_gateway( $order_id, $refund_id, $all_refunded ) {
+	public function maybe_refund_order_at_gateway( $order_id, $refund_id ) {
 		if ( ! \current_user_can( 'edit_shop_payments', $order_id ) ) {
 			return;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified by Easy Digital Downloads in `edd_ajax_process_refund_form()`.
 		if ( empty( $_POST['data'] ) ) {
 			return;
 		}
@@ -97,6 +97,7 @@ final class RefundsManager {
 			return;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce is verified by Easy Digital Downloads, serialized form data is parsed below.
 		$form_data_raw = \wp_unslash( $_POST['data'] );
 
 		if ( ! \is_string( $form_data_raw ) ) {
