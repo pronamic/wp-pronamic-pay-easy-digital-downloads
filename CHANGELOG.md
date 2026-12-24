@@ -9,6 +9,7 @@ This projects adheres to [Semantic Versioning](http://semver.org/) and [Keep a C
 ### Fixed
 
 - Fixed translations being loaded before `init` by registering the gateways, post statuses and company name email tag on `init` ([pronamic/wp-pay-core#201](https://github.com/pronamic/wp-pay-core/issues/201)).
+- Fixed refunds not being processed at the gateway for payment methods with a gateway ID longer than 20 characters, such as Bancontact and credit card.
 
 ## [4.5.1] - 2026-11-02
 
