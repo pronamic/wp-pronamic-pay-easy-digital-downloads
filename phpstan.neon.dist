@@ -2,6 +2,8 @@ includes:
 	- vendor/szepeviktor/phpstan-wordpress/extension.neon
 parameters:
 	customRulesetUsed: false
+	bootstrapFiles:
+		- tests/phpstan/bootstrap.php
 	dynamicConstantNames:
 		- EDD_VERSION
 	level: max
@@ -12,3 +14,5 @@ parameters:
 		- wp-content/plugins/wordpress-seo/
 	ignoreErrors:
 		- '#^Parameter \#1 \$error_id of function edd_set_error expects int, string given\.$#'
+		# Easy Digital Downloads documents the callback as string, but accepts any callable.
+		- '#^Parameter \#3 \$func of function edd_add_email_tag expects string, Closure given\.$#'
