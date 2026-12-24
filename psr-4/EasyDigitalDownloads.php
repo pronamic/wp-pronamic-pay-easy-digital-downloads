@@ -1,7 +1,4 @@
 <?php
-
-declare(strict_types=1);
-
 /**
  * Easy Digital Downloads
  *
@@ -10,6 +7,8 @@ declare(strict_types=1);
  * @license   GPL-3.0-or-later
  * @package   Pronamic\WordPress\Pay\Extensions\EasyDigitalDownloads
  */
+
+declare(strict_types=1);
 
 namespace Pronamic\WordPress\Pay\Extensions\EasyDigitalDownloads;
 
@@ -158,7 +157,7 @@ final class EasyDigitalDownloads {
 		 * @link https://github.com/easydigitaldownloads/Easy-Digital-Downloads/blob/2.4.3/includes/payments/functions.php#L1178-L1204
 		 */
 		if ( function_exists( 'edd_get_payment_number' ) ) {
-			return \edd_get_payment_number( $payment_id );
+			return (string) \edd_get_payment_number( $payment_id );
 		}
 
 		return (string) $payment_id;
@@ -209,9 +208,11 @@ final class EasyDigitalDownloads {
 	public static function get_option_page_url( $key ) {
 		$post_id = edd_get_option( $key );
 
-		if ( empty( $post_id ) ) {
+		if ( ! is_numeric( $post_id ) || empty( $post_id ) ) {
 			return home_url( '/' );
 		}
+
+		$post_id = (int) $post_id;
 
 		if ( 'publish' !== get_post_status( $post_id ) ) {
 			return home_url( '/' );
@@ -237,10 +238,10 @@ final class EasyDigitalDownloads {
 
 		$config_id = empty( $config_id ) ? get_option( 'pronamic_pay_config_id' ) : $config_id;
 
-		if ( empty( $config_id ) ) {
+		if ( ! is_scalar( $config_id ) || empty( $config_id ) ) {
 			return null;
 		}
 
-		return $config_id;
+		return (string) $config_id;
 	}
 }

@@ -1,7 +1,4 @@
 <?php
-
-declare(strict_types=1);
-
 /**
  * Easy Digital Downloads company name controller
  *
@@ -10,6 +7,8 @@ declare(strict_types=1);
  * @license   GPL-3.0-or-later
  * @package   Pronamic\WordPress\Pay\Extensions\EasyDigitalDownloads
  */
+
+declare(strict_types=1);
 
 namespace Pronamic\WordPress\Pay\Extensions\EasyDigitalDownloads;
 
@@ -317,7 +316,7 @@ final class CompanyNameController {
 	public function edd_payment_view_details( $payment_id ) {
 		\wp_nonce_field( 'pronamic-pay-edd-update-payment', 'pronamic_pay_edd_update_payment_nonce' );
 
-		$company = \get_post_meta( $payment_id, '_edd_payment_company', true );
+		$company = $this->get_company_name( $payment_id );
 
 		?>
 		<div class="column-container" style="margin-top: 1em;">
@@ -352,14 +351,18 @@ final class CompanyNameController {
 			return $meta;
 		}
 
-		if ( ! isset( $meta['user_info'] ) ) {
+		if ( ! isset( $meta['user_info'] ) || ! \is_array( $meta['user_info'] ) ) {
 			return $meta;
 		}
 
-		$company = \get_post_meta( $payment_id, '_edd_payment_company', true );
+		$user_info = $meta['user_info'];
 
-		$line1 = $meta['user_info']['address']['line1'];
-		$line2 = $meta['user_info']['address']['line2'];
+		$address = isset( $user_info['address'] ) && \is_array( $user_info['address'] ) ? $user_info['address'] : [];
+
+		$company = $this->get_company_name( $payment_id );
+
+		$line1 = $address['line1'] ?? '';
+		$line2 = $address['line2'] ?? '';
 
 		if ( empty( $line1 ) ) {
 			$line1 = $company;
@@ -370,8 +373,12 @@ final class CompanyNameController {
 			$line1 = $company . ' - ' . $line1;
 		}
 
-		$meta['user_info']['address']['line1'] = $line1;
-		$meta['user_info']['address']['line2'] = $line2;
+		$address['line1'] = $line1;
+		$address['line2'] = $line2;
+
+		$user_info['address'] = $address;
+
+		$meta['user_info'] = $user_info;
 
 		return $meta;
 	}
@@ -393,15 +400,15 @@ final class CompanyNameController {
 	 * Easy Digital Downloads export get data payments
 	 *
 	 * @link https://github.com/awesomemotive/easy-digital-downloads/blob/2.2.2/includes/admin/reporting/class-export-payments.php#L201
-	 * @param array<string, array> $data Export data.
-	 * @return array<string, array>
+	 * @param array<int|string, array<string, mixed>> $data Export data.
+	 * @return array<int|string, array<string, mixed>>
 	 */
 	public function edd_export_get_data_payments( $data ) {
 		foreach ( $data as $i => $payment ) {
 			if ( isset( $payment['id'] ) ) {
 				$payment_id = $payment['id'];
 
-				$data[ $i ]['company'] = \get_post_meta( $payment_id, '_edd_payment_company', true );
+				$data[ $i ]['company'] = \is_numeric( $payment_id ) ? $this->get_company_name( (int) $payment_id ) : '';
 			}
 		}
 
@@ -417,8 +424,18 @@ final class CompanyNameController {
 	 * @return string
 	 */
 	public function email_tag_company_name( $payment_id ) {
+		return $this->get_company_name( $payment_id );
+	}
+
+	/**
+	 * Get company name.
+	 *
+	 * @param int $payment_id Payment ID.
+	 * @return string
+	 */
+	private function get_company_name( $payment_id ) {
 		$company_name = \get_post_meta( $payment_id, '_edd_payment_company', true );
 
-		return $company_name;
+		return \is_string( $company_name ) ? $company_name : '';
 	}
 }

@@ -1,7 +1,4 @@
 <?php
-
-declare(strict_types=1);
-
 /**
  * Easy Digital Downloads gateway
  *
@@ -10,6 +7,8 @@ declare(strict_types=1);
  * @license   GPL-3.0-or-later
  * @package   Pronamic\WordPress\Pay\Extensions\EasyDigitalDownloads
  */
+
+declare(strict_types=1);
 
 namespace Pronamic\WordPress\Pay\Extensions\EasyDigitalDownloads;
 
@@ -162,11 +161,11 @@ final class Gateway {
 	 * @link https://github.com/easydigitaldownloads/easy-digital-downloads/blob/2.8.17/includes/admin/settings/register-settings.php#L408-L409
 	 * @link https://github.com/easydigitaldownloads/easy-digital-downloads/blob/2.8.17/includes/gateways/amazon-payments.php#L344-L424
 	 *
-	 * @param mixed $settings_gateways Gateway settings.
+	 * @param array<string, mixed> $settings_gateways Gateway settings.
 	 *
-	 * @return mixed $settings_gateways
+	 * @return array<string, mixed> $settings_gateways
 	 */
-	public function settings_gateways( mixed $settings_gateways ) {
+	public function settings_gateways( $settings_gateways ) {
 		$settings = [
 			$this->id                     => [
 				'id'   => $this->id,
@@ -218,6 +217,10 @@ final class Gateway {
 	 * @return void
 	 */
 	public function payment_fields() {
+		if ( null === $this->payment_method ) {
+			return;
+		}
+
 		$config_id = EasyDigitalDownloads::get_pronamic_config_id( $this->id );
 
 		$gateway = Plugin::get_gateway( (int) $config_id );
@@ -282,6 +285,7 @@ final class Gateway {
 	public function process_purchase( $purchase_data ) {
 		// Collect payment data.
 		$edd_currency = \edd_get_currency();
+		$payment_mode = PurchaseDataHelper::get_post_data_value( $purchase_data, 'edd-gateway' );
 
 		$payment_data = [
 			'price'        => $purchase_data['price'],
@@ -313,7 +317,7 @@ final class Gateway {
 
 			\edd_send_back_to_checkout(
 				[
-					'payment-mode' => $purchase_data['post_data']['edd-gateway'],
+					'payment-mode' => $payment_mode,
 				]
 			);
 
@@ -332,7 +336,7 @@ final class Gateway {
 
 			\edd_send_back_to_checkout(
 				[
-					'payment-mode=' => $purchase_data['post_data']['edd-gateway'],
+					'payment-mode=' => $payment_mode,
 				]
 			);
 
@@ -370,9 +374,11 @@ final class Gateway {
 			$payment->order_id
 		);
 
+		$description = \edd_get_option( $this->id . '_description' );
+
 		$payment->set_description(
 			EasyDigitalDownloads::get_description(
-				\edd_get_option( $this->id . '_description' ),
+				\is_string( $description ) ? $description : '',
 				$edd_payment_id,
 				$purchase_data
 			)
@@ -385,7 +391,9 @@ final class Gateway {
 		$payment->set_payment_method( $this->payment_method );
 
 		if ( \array_key_exists( 'price', $purchase_data ) ) {
-			$payment->set_total_amount( new TaxedMoney( $purchase_data['price'], $currency, $purchase_data['tax'], $tax_percentage ) );
+			$tax = $purchase_data['tax'] ?? null;
+
+			$payment->set_total_amount( new TaxedMoney( $purchase_data['price'], $currency, \is_numeric( $tax ) ? $tax : null, $tax_percentage ) );
 		}
 
 		// Name.
@@ -598,7 +606,7 @@ final class Gateway {
 
 			\edd_send_back_to_checkout(
 				[
-					'payment-mode' => $purchase_data['post_data']['edd-gateway'],
+					'payment-mode' => $payment_mode,
 				]
 			);
 

@@ -1,7 +1,4 @@
 <?php
-
-declare(strict_types=1);
-
 /**
  * Easy Digital Downloads extension
  *
@@ -10,6 +7,8 @@ declare(strict_types=1);
  * @license   GPL-3.0-or-later
  * @package   Pronamic\WordPress\Pay\Extensions\EasyDigitalDownloads
  */
+
+declare(strict_types=1);
 
 namespace Pronamic\WordPress\Pay\Extensions\EasyDigitalDownloads;
 
@@ -200,7 +199,7 @@ final class Extension extends AbstractPluginIntegration {
 	public static function redirect_url( $url, $payment ) {
 		$source_id = (int) $payment->get_source_id();
 		return match ( $payment->get_status() ) {
-			Core_Statuses::CANCELLED, Core_Statuses::EXPIRED, Core_Statuses::FAILURE => \edd_get_failed_transaction_uri(),
+			Core_Statuses::CANCELLED, Core_Statuses::EXPIRED, Core_Statuses::FAILURE => self::get_failed_transaction_url( $url ),
 			Core_Statuses::SUCCESS => \add_query_arg(
 				'payment_key',
 				\edd_get_payment_key( $source_id ),
@@ -209,6 +208,18 @@ final class Extension extends AbstractPluginIntegration {
 			Core_Statuses::OPEN => \home_url( '/' ),
 			default => $url,
 		};
+	}
+
+	/**
+	 * Get failed transaction URL.
+	 *
+	 * @param string $fallback Fallback URL.
+	 * @return string
+	 */
+	private static function get_failed_transaction_url( $fallback ) {
+		$url = \edd_get_failed_transaction_uri();
+
+		return \is_string( $url ) ? $url : $fallback;
 	}
 
 	/**
