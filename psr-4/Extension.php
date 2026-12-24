@@ -70,6 +70,41 @@ final class Extension extends AbstractPluginIntegration {
 			return;
 		}
 
+		// Priority `0`, before Easy Digital Downloads processes purchases on `init`.
+		add_action( 'init', $this->init( ... ), 0 );
+
+		add_filter( 'pronamic_payment_source_url_easydigitaldownloads', $this->source_url( ... ), 10, 2 );
+		add_filter( 'pronamic_payment_redirect_url_easydigitaldownloads', self::redirect_url( ... ), 10, 2 );
+		add_action( 'pronamic_payment_status_update_easydigitaldownloads', self::status_update( ... ), 10, 1 );
+
+		// Maybe empty cart for completed payment when handling returns.
+		add_action( 'save_post_pronamic_payment', self::maybe_empty_cart( ... ), 10, 1 );
+
+		// Icons.
+		add_filter( 'edd_accepted_payment_icons', self::accepted_payment_icons( ... ) );
+
+		// Statuses.
+		add_filter( 'edd_payment_statuses', self::edd_payment_statuses( ... ) );
+		add_filter( 'edd_payments_table_views', $this->payments_table_views( ... ) );
+
+		// Refunds manager.
+		$this->refunds_manager = new RefundsManager();
+
+		$this->refunds_manager->setup();
+
+		// Company name.
+		$company_name_controller = new CompanyNameController();
+
+		$company_name_controller->setup();
+	}
+
+	/**
+	 * Initialize gateways and post statuses, these require translations.
+	 *
+	 * @link https://github.com/pronamic/wp-pay-core/issues/201
+	 * @return void
+	 */
+	private function init() {
 		/*
 		 * Gateways
 		 * @since 1.1.0
@@ -92,31 +127,7 @@ final class Extension extends AbstractPluginIntegration {
 			);
 		}
 
-		add_filter( 'pronamic_payment_source_url_easydigitaldownloads', $this->source_url( ... ), 10, 2 );
-		add_filter( 'pronamic_payment_redirect_url_easydigitaldownloads', self::redirect_url( ... ), 10, 2 );
-		add_action( 'pronamic_payment_status_update_easydigitaldownloads', self::status_update( ... ), 10, 1 );
-
-		// Maybe empty cart for completed payment when handling returns.
-		add_action( 'save_post_pronamic_payment', self::maybe_empty_cart( ... ), 10, 1 );
-
-		// Icons.
-		add_filter( 'edd_accepted_payment_icons', self::accepted_payment_icons( ... ) );
-
-		// Statuses.
-		add_filter( 'edd_payment_statuses', self::edd_payment_statuses( ... ) );
-		add_filter( 'edd_payments_table_views', $this->payments_table_views( ... ) );
-
 		$this->register_post_statuses();
-
-		// Refunds manager.
-		$this->refunds_manager = new RefundsManager();
-
-		$this->refunds_manager->setup();
-
-		// Company name.
-		$company_name_controller = new CompanyNameController();
-
-		$company_name_controller->setup();
 	}
 
 	/**

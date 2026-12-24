@@ -6,6 +6,10 @@ This projects adheres to [Semantic Versioning](http://semver.org/) and [Keep a C
 
 ## [Unreleased][unreleased]
 
+### Fixed
+
+- Fixed translations being loaded before `init` by registering the gateways, post statuses and company name email tag on `init` ([pronamic/wp-pay-core#201](https://github.com/pronamic/wp-pay-core/issues/201)).
+
 ## [4.5.1] - 2026-11-02
 
 ### Composer
